@@ -24,7 +24,7 @@ function donePlans(plans) {
 </script>
 
 <template>
-  <div class="kanban-column flex flex-col bg-gray-50 rounded-lg p-3">
+  <div class="kanban-column flex flex-col rounded-lg p-3">
     <!-- 列头 -->
     <div class="flex items-center justify-between mb-3 px-1">
       <div class="flex items-center gap-2">
@@ -56,9 +56,9 @@ function donePlans(plans) {
     </div>
 
     <!-- DONE 折叠区 -->
-    <div v-if="donePlans(plans).length > 0" class="mt-3 pt-3 border-t border-gray-200">
+    <div v-if="donePlans(plans).length > 0" class="done-section">
       <div class="flex items-center justify-between mb-2 px-1">
-        <span class="text-xs text-gray-400">已完成 · {{ donePlans(plans).length }}</span>
+        <span class="done-label">已完成 · {{ donePlans(plans).length }}</span>
         <el-button size="small" text type="success" @click="emit('archive-all')">
           全部归档
         </el-button>
@@ -82,5 +82,21 @@ function donePlans(plans) {
 <style scoped>
 .kanban-column {
   max-height: calc(100vh - 180px);
+  background: linear-gradient(175deg, rgba(252,247,241,0.78) 0%, rgba(255,255,255,0.6) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--divider-plan);
+  box-shadow: var(--shadow-sm);
+}
+
+.done-section {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider-plan);
+}
+
+.done-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
 }
 </style>

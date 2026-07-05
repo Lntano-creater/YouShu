@@ -69,9 +69,9 @@ const statusLabel = () => {
 <template>
   <div
     :class="[
-      'plan-card bg-white rounded-lg shadow-sm p-3 cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5',
+      'plan-card',
       { 'border-l-4 border-red-500': plan.isOverdue },
-      { 'opacity-70 bg-gray-50': isDone() },
+      { 'is-done': isDone() },
     ]"
     @click="toggleExpand"
   >
@@ -101,7 +101,7 @@ const statusLabel = () => {
     </div>
 
     <!-- 展开状态 -->
-    <div v-if="expanded" class="mt-3 pt-3 border-t border-gray-100" @click.stop>
+    <div v-if="expanded" class="plan-expand" @click.stop>
       <!-- 描述 + 预计耗时 -->
       <p v-if="plan.description" class="text-xs text-gray-600 mb-2">{{ plan.description }}</p>
       <div class="flex gap-4 text-xs text-gray-500 mb-2">
@@ -171,5 +171,32 @@ const statusLabel = () => {
 <style scoped>
 .plan-card {
   margin-bottom: 8px;
+  background: var(--glass-plan);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--divider-plan);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.35s ease;
+}
+.plan-card:hover {
+  box-shadow: var(--shadow-glow-plan);
+  transform: translateY(-2px);
+}
+.plan-card.is-done {
+  opacity: 0.55;
+  background: linear-gradient(170deg, rgba(245,242,238,0.7) 0%, rgba(255,255,255,0.55) 100%);
+}
+.plan-card.is-done:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.plan-expand {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider-plan);
 }
 </style>
