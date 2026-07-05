@@ -6,6 +6,7 @@ import http from '@/api'
 import { ElMessage } from 'element-plus'
 import Sidebar from './Sidebar.vue'
 import SakuraBg from '@/components/common/SakuraBg.vue'
+import StarryBg from '@/components/common/StarryBg.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -37,6 +38,7 @@ function handleLogout() { userStore.logout(); router.push('/login') }
 <template>
   <div class="app-layout">
     <SakuraBg />
+    <StarryBg />
     <Sidebar />
     <div class="main-area">
       <header class="top-bar">

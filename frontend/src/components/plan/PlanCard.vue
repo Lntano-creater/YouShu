@@ -171,12 +171,12 @@ const statusLabel = () => {
 <style scoped>
 .plan-card {
   margin-bottom: 8px;
-  background: var(--glass-plan);
+  background: linear-gradient(170deg, rgba(255,255,255,0.94) 0%, rgba(254,252,249,0.88) 100%);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid var(--divider-plan);
+  border: 1px solid rgba(200,155,110,0.12);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 1px 4px rgba(38,51,53,0.05);
   padding: 12px;
   cursor: pointer;
   transition: all 0.35s ease;
@@ -187,7 +187,7 @@ const statusLabel = () => {
 }
 .plan-card.is-done {
   opacity: 0.55;
-  background: linear-gradient(170deg, rgba(245,242,238,0.7) 0%, rgba(255,255,255,0.55) 100%);
+  background: linear-gradient(170deg, rgba(245,242,238,0.65) 0%, rgba(252,250,246,0.5) 100%);
 }
 .plan-card.is-done:hover {
   box-shadow: var(--shadow-md);

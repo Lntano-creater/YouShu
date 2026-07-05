@@ -72,9 +72,9 @@ function handleEdit(bill) {
 
     <QuickBillBar @quick-create="handleQuickCreate" />
 
-    <el-card>
+    <div class="bill-list-container">
       <BillListGroup @edit="handleEdit" />
-    </el-card>
+    </div>
 
     <BillFormDialog
       v-model="showForm"
@@ -91,5 +91,19 @@ function handleEdit(bill) {
   background: radial-gradient(ellipse at 60% 0%, rgba(91,130,175,0.07) 0%, transparent 55%);
   border-radius: var(--radius-lg);
   padding: 8px 0;
+}
+
+.bill-list-container {
+  background: var(--glass-bill);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--divider-bill);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 20px 24px;
+  transition: all 0.35s ease;
+}
+.bill-list-container:hover {
+  box-shadow: var(--shadow-glow-bill);
 }
 </style>
