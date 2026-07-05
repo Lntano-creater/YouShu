@@ -28,6 +28,12 @@ spring:
     time-zone: Asia/Shanghai
     default-property-inclusion: non_null
 
+  # 文件上传
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 2MB
+
 # 服务器
 server:
   port: 8080
@@ -64,3 +70,7 @@ youshu:
     secret: ${JWT_SECRET:youshu-dev-secret-key-minimum-256-bits-length-for-hs256}
     # Token 有效期（毫秒），默认 7 天
     expiration-ms: 604800000
+
+  # 文件上传路径
+  upload:
+    avatar-path: ./uploads/avatars/
