@@ -73,6 +73,7 @@ CREATE TABLE IF NOT EXISTS `plan` (
     `course_id`       BIGINT        DEFAULT NULL,
     `relation_type`   VARCHAR(20)   DEFAULT NULL,
     `estimated_hours` DOUBLE        DEFAULT NULL,
+    `is_archived`     BOOLEAN       NOT NULL DEFAULT FALSE,
     `created_at`      TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `completed_at`    TIMESTAMP     DEFAULT NULL
 );

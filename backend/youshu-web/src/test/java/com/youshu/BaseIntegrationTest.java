@@ -42,7 +42,9 @@ public abstract class BaseIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        // 清理旧测试数据
+        // 清理旧测试数据（注意外键依赖顺序：先子表后父表）
+        jdbcTemplate.execute("DELETE FROM sub_task");
+        jdbcTemplate.execute("DELETE FROM `plan`");
         jdbcTemplate.execute("DELETE FROM period_setting");
         jdbcTemplate.execute("DELETE FROM course");
         jdbcTemplate.execute("DELETE FROM invite_link");
@@ -53,6 +55,8 @@ public abstract class BaseIntegrationTest {
         jdbcTemplate.execute("ALTER TABLE invite_link ALTER COLUMN id RESTART WITH 1");
         jdbcTemplate.execute("ALTER TABLE course ALTER COLUMN id RESTART WITH 1");
         jdbcTemplate.execute("ALTER TABLE period_setting ALTER COLUMN id RESTART WITH 1");
+        jdbcTemplate.execute("ALTER TABLE `plan` ALTER COLUMN id RESTART WITH 1");
+        jdbcTemplate.execute("ALTER TABLE sub_task ALTER COLUMN id RESTART WITH 1");
 
         // 创建管理员（密码：youshu123）
         String adminHash = passwordEncoder.encode("youshu123");
