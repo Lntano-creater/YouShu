@@ -1,0 +1,46 @@
+# ==========================================================
+# 有数 (YouShu) — Git 忽略规则
+# ==========================================================
+
+# --- Maven ---
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# --- Node / Vite ---
+node_modules/
+dist/
+.vite/
+*.local
+
+# --- IDE ---
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+.vscode/
+*.swp
+*.swo
+*~
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# --- 环境变量 / 敏感配置 ---
+.env
+.env.*
+*.log
+
+# --- 其他 ---
+logs/
+*.pid

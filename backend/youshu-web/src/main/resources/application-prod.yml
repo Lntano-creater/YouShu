@@ -1,0 +1,18 @@
+# ==========================================================
+# 有数 (YouShu) — 生产环境配置
+# ==========================================================
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/youshu?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai}
+    username: ${DB_USERNAME:youshu}
+    password: ${DB_PASSWORD}
+
+  flyway:
+    enabled: true
+
+# 日志
+logging:
+  level:
+    com.youshu: info
+    root: warn

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.youshu</groupId>
+        <artifactId>youshu-parent</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>youshu-ai</artifactId>
+    <name>youshu-ai</name>
+    <description>AI 领域 — LLM 调用、Prompt 管理、对话接口（Phase 2）</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.youshu</groupId>
+            <artifactId>youshu-security</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.youshu</groupId>
+            <artifactId>youshu-bill</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>
