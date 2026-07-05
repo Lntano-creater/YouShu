@@ -130,7 +130,7 @@ async function handleSubTaskDelete(subtaskId) {
 <style scoped>
 .plan-page {
   min-height: calc(100vh - 120px);
-  background: radial-gradient(ellipse at 50% 0%, rgba(200,155,110,0.05) 0%, transparent 55%);
+  background: radial-gradient(ellipse at 50% 0%, rgba(200,155,110,0.07) 0%, transparent 55%);
   border-radius: var(--radius-lg);
   padding: 8px 0;
 }

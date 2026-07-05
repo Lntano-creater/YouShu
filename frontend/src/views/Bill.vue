@@ -88,7 +88,7 @@ function handleEdit(bill) {
 .bill-page {
   max-width: 1200px;
   min-height: calc(100vh - 140px);
-  background: radial-gradient(ellipse at 60% 0%, rgba(91,130,175,0.05) 0%, transparent 55%);
+  background: radial-gradient(ellipse at 60% 0%, rgba(91,130,175,0.07) 0%, transparent 55%);
   border-radius: var(--radius-lg);
   padding: 8px 0;
 }

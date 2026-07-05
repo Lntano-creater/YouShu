@@ -106,7 +106,7 @@ function handleSemesterChange(sem) {
   padding: 8px 0;
   position: relative;
   min-height: calc(100vh - 140px);
-  background: radial-gradient(ellipse at 70% 0%, rgba(61,122,124,0.05) 0%, transparent 55%);
+  background: radial-gradient(ellipse at 70% 0%, rgba(61,122,124,0.07) 0%, transparent 55%);
   border-radius: var(--radius-lg);
 }
 
