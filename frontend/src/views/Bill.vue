@@ -1,24 +1,91 @@
 <script setup>
-// 记账页面 — Phase 1.5 实现
+import { ref, onMounted } from 'vue'
+import { useBillStore } from '@/stores/bill'
+import BillStatsPanel from '@/components/bill/BillStatsPanel.vue'
+import QuickBillBar from '@/components/bill/QuickBillBar.vue'
+import BillListGroup from '@/components/bill/BillListGroup.vue'
+import BillFormDialog from '@/components/bill/BillFormDialog.vue'
+import { Plus } from '@element-plus/icons-vue'
+
+const store = useBillStore()
+
+const showForm = ref(false)
+const editTarget = ref(null)
+const quickData = ref(null)
+
+onMounted(async () => {
+  await Promise.all([
+    store.fetchCategories(),
+    store.fetchBills(),
+    store.fetchStats(),
+    store.fetchTemplates()
+  ])
+})
+
+function handleViewChange(view) {
+  store.setView(view)
+  const now = new Date()
+  if (view === 'month') {
+    store.setDate(now.toISOString().slice(0, 7))
+  } else {
+    store.setDate(now.toISOString().slice(0, 10))
+  }
+  store.fetchBills()
+  store.fetchStats()
+}
+
+function handleAdd() {
+  editTarget.value = null
+  quickData.value = null
+  showForm.value = true
+}
+
+function handleQuickCreate(data) {
+  quickData.value = data
+  editTarget.value = null
+  showForm.value = true
+}
+
+function handleEdit(bill) {
+  editTarget.value = bill
+  quickData.value = null
+  showForm.value = true
+}
 </script>
 
 <template>
   <div class="bill-page">
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex items-center justify-between mb-4">
       <h2 class="text-2xl font-semibold">💰 记账</h2>
-      <el-button type="primary">记一笔</el-button>
+      <div class="flex items-center gap-3">
+        <el-radio-group v-model="store.currentView" size="small" @change="handleViewChange">
+          <el-radio-button value="month">月</el-radio-button>
+          <el-radio-button value="week">周</el-radio-button>
+        </el-radio-group>
+        <el-button type="primary" @click="handleAdd">
+          <el-icon><Plus /></el-icon> 记一笔
+        </el-button>
+      </div>
     </div>
 
+    <BillStatsPanel />
+
+    <QuickBillBar @quick-create="handleQuickCreate" />
+
     <el-card>
-      <div class="empty-state">
-        <el-empty description="还没有记账记录，记第一笔 →" />
-      </div>
+      <BillListGroup @edit="handleEdit" />
     </el-card>
+
+    <BillFormDialog
+      v-model="showForm"
+      :edit-bill="editTarget"
+      :initial-data="quickData"
+    />
   </div>
 </template>
 
 <style scoped>
-.empty-state {
-  padding: 60px 0;
+.bill-page {
+  max-width: 1200px;
 }
 </style>
