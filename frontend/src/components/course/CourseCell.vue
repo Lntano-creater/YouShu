@@ -45,29 +45,33 @@ const weekTypeLabel = computed(() => {
 
 <style scoped>
 .course-cell {
-  background: var(--el-bg-color);
+  background: var(--glass-course);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-left: 4px solid #4A90D9;
-  border-radius: 6px;
-  padding: 6px 10px;
+  border-radius: 10px;
+  padding: 8px 12px;
   margin: 2px 0;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.3s ease;
   font-size: 13px;
   min-height: 56px;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  border: 1px solid var(--divider-course);
+  border-left-width: 4px;
 }
 .course-cell:hover {
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  box-shadow: var(--shadow-glow-course);
   transform: translateY(-1px);
 }
 .course-cell.out-of-range { opacity: 0.35; }
-.course-name { font-weight: 600; color: var(--el-text-color-primary); }
-.course-info { font-size: 11px; color: var(--el-text-color-secondary); margin-top: 2px; }
-.course-weeks { font-size: 10px; color: var(--el-text-color-placeholder); margin-top: 2px; }
+.course-name { font-weight: 600; color: var(--text-primary); }
+.course-info { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+.course-weeks { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
 .week-type-tag {
-  background: var(--el-color-info-light-9);
+  background: rgba(61,122,124,0.08);
   padding: 0 4px; border-radius: 3px; margin-left: 4px;
 }
 </style>

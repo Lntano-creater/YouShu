@@ -59,33 +59,40 @@ const hasNoCourses = computed(() => store.courses.length === 0)
 
 <style scoped>
 .grid-view { overflow-x: auto; }
-.grid-table { min-width: 900px; }
+.grid-table { min-width: 900px; border-radius: var(--radius-md); overflow: hidden; }
 
 .grid-header {
   display: grid;
   grid-template-columns: 80px repeat(7, 1fr);
-  border-bottom: 2px solid var(--el-border-color);
+  border-bottom: 2px solid var(--divider-course);
+  background: var(--header-course);
 }
 .time-col-header, .day-col-header {
-  padding: 10px 4px; text-align: center; font-weight: 600; font-size: 14px;
-  color: var(--el-text-color-secondary);
+  padding: 12px 4px; text-align: center; font-weight: 600; font-size: 14px;
+  color: var(--text-secondary);
 }
 
 .grid-row {
   display: grid;
   grid-template-columns: 80px repeat(7, 1fr);
-  border-bottom: 1px solid var(--el-border-color-light);
+  border-bottom: 1px solid var(--divider-course);
   min-height: 64px;
+  transition: background 0.2s ease;
 }
+.grid-row:hover { background: var(--stripe-course); }
 
 .time-cell {
   padding: 4px; text-align: center;
-  border-right: 1px solid var(--el-border-color-light);
+  border-right: 1px solid var(--divider-course);
+  background: var(--stripe-course);
   display: flex; flex-direction: column; justify-content: center; align-items: center;
 }
-.period-num { font-weight: 600; font-size: 13px; }
-.period-time { font-size: 10px; color: var(--el-text-color-placeholder); }
+.period-num { font-weight: 600; font-size: 13px; color: var(--text-primary); }
+.period-time { font-size: 10px; color: var(--text-muted); }
 
-.day-cell { padding: 2px; position: relative; border-right: 1px solid var(--el-border-color-lighter); }
+.day-cell {
+  padding: 2px; position: relative;
+  border-right: 1px solid var(--divider-course);
+}
 .cell-wrapper { width: 100%; }
 </style>
