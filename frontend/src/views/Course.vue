@@ -102,7 +102,13 @@ function handleSemesterChange(sem) {
 </template>
 
 <style scoped>
-.course-page { padding: 0; }
+.course-page {
+  padding: 8px 0;
+  position: relative;
+  min-height: calc(100vh - 140px);
+  background: radial-gradient(ellipse at 70% 0%, rgba(61,122,124,0.05) 0%, transparent 55%);
+  border-radius: var(--radius-lg);
+}
 
 .toolbar {
   display: flex;

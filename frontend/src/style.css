@@ -3,55 +3,126 @@
 @tailwind utilities;
 
 /* ==========================================================
-   有数 (YouShu) — 全局样式
+   有数 (YouShu) — 翠澜 (Jade Waves) 设计系统
    ========================================================== */
 
 :root {
-  --color-primary: #4A90D9;
-  --color-success: #5CB85C;
-  --color-warning: #F0AD4E;
-  --color-danger: #D9534F;
-  --color-bg: #F5F7FA;
-  --color-text: #303133;
-  --color-text-secondary: #909399;
+  /* ---- core palette ---- */
+  --jade-deep:    #3D7A7C;
+  --jade-mid:     #5B9C98;
+  --jade-light:   #8EC5C0;
+  --jade-mist:    #D4EAE8;
+  --copper:       #C89B6E;
+  --copper-light: #E8CDA8;
+  --sapphire:     #5B82AF;
+  --sapphire-light: #8FADD0;
+  --sakura:       #D4888C;
+  --sakura-light: #F0C4C8;
+
+  /* ---- surfaces ---- */
+  --bg-root:      #ECF3F1;
+  --bg-card:      rgba(255, 255, 255, 0.72);
+  --bg-card-hover: rgba(255, 255, 255, 0.90);
+  --bg-card-course:  rgba(240, 249, 247, 0.78);
+  --bg-card-plan:    rgba(252, 247, 241, 0.78);
+  --bg-card-bill:    rgba(241, 246, 252, 0.78);
+
+  /* ---- text ---- */
+  --text-primary:   #263335;
+  --text-secondary: #688285;
+  --text-muted:     #96A8AA;
+
+  /* ---- borders & shadows ---- */
+  --border-subtle: rgba(0, 0, 0, 0.05);
+  --shadow-sm:  0 1px 3px rgba(38, 51, 53, 0.04);
+  --shadow-md:  0 4px 20px rgba(38, 51, 53, 0.06);
+  --shadow-lg:  0 12px 36px rgba(38, 51, 53, 0.07);
+  --shadow-glow-course: 0 0 0 1px rgba(61, 122, 124, 0.08), 0 4px 20px rgba(61, 122, 124, 0.08);
+  --shadow-glow-plan:   0 0 0 1px rgba(200, 155, 110, 0.08), 0 4px 20px rgba(200, 155, 110, 0.08);
+  --shadow-glow-bill:   0 0 0 1px rgba(91, 130, 175, 0.08), 0 4px 20px rgba(91, 130, 175, 0.08);
+
+  /* ---- radii ---- */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
-    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial,
-    sans-serif;
-  color: var(--color-text);
-  background-color: var(--color-bg);
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: var(--text-primary);
+  background-color: var(--bg-root);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
-#app {
-  width: 100%;
-  min-height: 100vh;
+#app { width: 100%; min-height: 100vh; position: relative; }
+
+/* ---- sakura canvas ---- */
+.sakura-canvas {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
 }
 
-/* 滚动条美化 */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+/* ---- scrollbar ---- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c4d3d0; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #a0b5b2; }
+
+/* ---- staggered card entry ---- */
+@keyframes card-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.card-enter-1 { animation: card-rise 0.45s ease-out both; }
+.card-enter-2 { animation: card-rise 0.45s 0.08s ease-out both; }
+.card-enter-3 { animation: card-rise 0.45s 0.16s ease-out both; }
+.card-enter-4 { animation: card-rise 0.45s 0.24s ease-out both; }
+
+/* ---- element-plus overrides ---- */
+.el-card {
+  border-radius: var(--radius-md) !important;
+  border: 1px solid var(--border-subtle) !important;
+  background: var(--bg-card) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-md) !important;
+  transition: all 0.35s ease !important;
+}
+.el-card:hover {
+  background: var(--bg-card-hover) !important;
+  box-shadow: var(--shadow-lg) !important;
+  transform: translateY(-2px);
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+.el-button--primary {
+  --el-button-bg-color: var(--jade-deep) !important;
+  --el-button-border-color: var(--jade-deep) !important;
+  --el-button-hover-bg-color: var(--jade-mid) !important;
+  --el-button-hover-border-color: var(--jade-mid) !important;
+  border-radius: var(--radius-sm) !important;
+  font-weight: 500 !important;
 }
 
-::-webkit-scrollbar-thumb {
-  background: #c0c4cc;
-  border-radius: 3px;
+.el-dialog {
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-lg) !important;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #909399;
+.el-input__wrapper,
+.el-select__wrapper,
+.el-date-editor {
+  border-radius: var(--radius-sm) !important;
+}
+
+/* ---- reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .sakura-canvas { display: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -8,512 +8,328 @@ import dayjs from 'dayjs'
 
 const router = useRouter()
 
-// ---- state ----
 const todayCourses = ref([])
 const allPlans = ref([])
 const billStats = ref(null)
 const loading = ref(true)
+const showContent = ref(false) // triggers entry animations after load
 
-// ---- computed: urgent plans (non-DONE, sorted: importance > overdue > deadline) ----
-const urgentPlans = computed(() => {
-  return allPlans.value
-    .filter(p => p.status !== 'DONE')
-    .sort((a, b) => {
-      const order = { URGENT: 0, IMPORTANT: 1, NORMAL: 2 }
-      const impDiff = (order[a.importance] ?? 2) - (order[b.importance] ?? 2)
-      if (impDiff !== 0) return impDiff
-      // overdue first
-      const aOver = dayjs(a.deadline).isBefore(dayjs()) && a.status !== 'DONE' ? 0 : 1
-      const bOver = dayjs(b.deadline).isBefore(dayjs()) && b.status !== 'DONE' ? 0 : 1
-      if (aOver !== bOver) return aOver - bOver
-      // then closest deadline first
-      return dayjs(a.deadline).diff(dayjs(b.deadline))
-    })
-    .slice(0, 6)
-})
+// ---- urgent plans ----
+const urgentPlans = computed(() => allPlans.value
+  .filter(p => p.status !== 'DONE')
+  .sort((a, b) => {
+    const o = { URGENT: 0, IMPORTANT: 1, NORMAL: 2 }
+    const d = (o[a.importance] ?? 2) - (o[b.importance] ?? 2)
+    if (d) return d
+    const ao = dayjs(a.deadline).isBefore(dayjs()) ? 0 : 1
+    const bo = dayjs(b.deadline).isBefore(dayjs()) ? 0 : 1
+    if (ao !== bo) return ao - bo
+    return dayjs(a.deadline).diff(dayjs(b.deadline))
+  })
+  .slice(0, 6))
 
-// ---- computed: today's expense ----
+// ---- expense ----
 const todayExpense = computed(() => {
   if (!billStats.value?.dailyTrend) return 0
-  const today = dayjs().format('YYYY-MM-DD')
-  const entry = billStats.value.dailyTrend.find(d => d.date === today)
-  return entry ? Number(entry.amount) : 0
+  const e = billStats.value.dailyTrend.find(d => d.date === dayjs().format('YYYY-MM-DD'))
+  return e ? Number(e.amount) : 0
 })
-
-const monthExpense = computed(() => {
-  if (!billStats.value) return 0
-  return Number(billStats.value.totalExpense) || 0
-})
-
-const monthBillCount = computed(() => {
-  return billStats.value?.totalCount || 0
-})
+const monthExpense = computed(() => Number(billStats.value?.totalExpense) || 0)
+const monthBillCount = computed(() => billStats.value?.totalCount || 0)
 
 // ---- helpers ----
-function formatPeriod(start, end) {
-  if (!start || !end) return ''
-  if (start === end) return `第${start}节`
-  return `第${start}-${end}节`
+function fmtPeriod(s, e) { if (!s || !e) return ''; return s === e ? `第${s}节` : `第${s}-${e}节` }
+function fmtDeadline(dl, st) {
+  if (st === 'DONE') return ''
+  const d = dayjs(dl).diff(dayjs(), 'day')
+  if (d < 0) return '已超期'
+  if (d === 0) return '今天截止'
+  if (d === 1) return '明天截止'
+  if (d <= 3) return `还剩 ${d} 天`
+  return dayjs(dl).format('MM/DD 截止')
 }
+function isOverdue(dl, st) { return st !== 'DONE' && dayjs(dl).isBefore(dayjs(), 'day') }
+const impMap = { URGENT: { color: '#C0392B' }, IMPORTANT: { color: '#C89B6E' }, NORMAL: { color: '#7A9BAA' } }
+function statusLabel(s) { return s === 'IN_PROGRESS' ? '进行中' : '待开始' }
+function go(p) { router.push(p) }
 
-function formatCountdown(deadline, status) {
-  if (status === 'DONE') return ''
-  const now = dayjs()
-  const dl = dayjs(deadline)
-  const days = dl.diff(now, 'day')
-  if (days < 0) return '已超期'
-  if (days === 0) return '今天截止'
-  if (days === 1) return '明天截止'
-  if (days <= 3) return `还剩 ${days} 天`
-  return `${dl.format('MM/DD')} 截止`
-}
-
-function isOverdue(deadline, status) {
-  if (status === 'DONE') return false
-  return dayjs(deadline).isBefore(dayjs(), 'day')
-}
-
-const importanceConfig = {
-  URGENT: { label: '特别重要', color: '#D9534F' },
-  IMPORTANT: { label: '重要', color: '#F0AD4E' },
-  NORMAL: { label: '普通', color: '#909399' },
-}
-
-function statusTagType(status) {
-  return status === 'IN_PROGRESS' ? 'warning' : 'info'
-}
-
-function statusLabel(status) {
-  return status === 'IN_PROGRESS' ? '进行中' : '待开始'
-}
-
-function navigateTo(path) {
-  router.push(path)
-}
-
-// ---- data loading ----
-async function loadData() {
+async function load() {
   loading.value = true
   try {
-    const [coursesRes, plansRes, statsRes] = await Promise.all([
-      getTodayCourses(),
-      getPlans(),
+    const [cr, pr, sr] = await Promise.all([
+      getTodayCourses(), getPlans(),
       getBillStats({ type: 'month', date: dayjs().format('YYYY-MM') }),
     ])
-    todayCourses.value = coursesRes.data || []
-    allPlans.value = plansRes.data || []
-    billStats.value = statsRes.data || null
-  } catch (e) {
-    // individual API errors already handled by http interceptor
-    console.error('Dashboard load error:', e)
-  } finally {
+    todayCourses.value = cr.data || []
+    allPlans.value = pr.data || []
+    billStats.value = sr.data || null
+  } catch {} finally {
     loading.value = false
+    // tiny delay to let v-loading clear before entry animation
+    setTimeout(() => { showContent.value = true }, 50)
   }
 }
-
-onMounted(() => {
-  loadData()
-})
+onMounted(load)
 </script>
 
 <template>
-  <div class="dashboard-page">
-    <h2 class="page-title">📊 首页概览</h2>
-    <p class="page-subtitle">{{ dayjs().format('YYYY年M月D日 dddd') }}</p>
+  <div class="dash">
+    <!-- greeting -->
+    <div class="greeting">
+      <h2 class="greeting-title">
+        <span class="greeting-wave">🌸</span> 午安，又是元气满满的一天
+      </h2>
+      <p class="greeting-date">{{ dayjs().format('YYYY 年 M 月 D 日  dddd') }}</p>
+    </div>
 
-    <div class="card-grid">
-      <!-- ====== 今日课程卡片 ====== -->
-      <el-card shadow="hover" class="dash-card" v-loading="loading">
-        <template #header>
-          <div class="card-header">
-            <span class="card-title">📅 今日课程</span>
-            <el-button text type="primary" size="small" @click="navigateTo('/course')">
-              课程表 →
-            </el-button>
+    <!-- three cards — each with distinct color identity -->
+    <div class="card-grid" v-if="showContent || loading">
+
+      <!-- ====== 今日课程 — Jade Teal ====== -->
+      <div class="dash-card card-course card-enter-1" v-loading="loading">
+        <div class="card-accent-strip strip-course" />
+        <div class="card-head">
+          <div class="card-head-left">
+            <span class="card-dot dot-course" />
+            <span class="card-title">今日课程</span>
           </div>
-        </template>
-
-        <!-- empty -->
-        <div v-if="!loading && todayCourses.length === 0" class="empty-state">
-          <div class="empty-icon">🎉</div>
-          <p class="empty-text">今天没有课程安排</p>
-          <el-button type="primary" size="small" @click="navigateTo('/course')">
-            去添加课程
-          </el-button>
+          <button class="card-link link-course" @click="go('/course')">课程表 →</button>
         </div>
 
-        <!-- course list -->
+        <div v-if="!loading && todayCourses.length === 0" class="card-empty">
+          <span class="empty-icon">🎉</span>
+          <p>今天没有课程安排</p>
+          <button class="empty-btn btn-course" @click="go('/course')">去添加课程</button>
+        </div>
+
         <div v-else-if="!loading" class="course-list">
-          <div
-            v-for="course in todayCourses"
-            :key="course.id"
-            class="course-item"
-            :style="{ borderLeftColor: course.color || '#4A90D9' }"
-          >
-            <div class="course-time">
-              <span class="period-badge">{{ formatPeriod(course.periodStart, course.periodEnd) }}</span>
-            </div>
-            <div class="course-info">
-              <div class="course-name">{{ course.name }}</div>
-              <div class="course-meta">
-                <span v-if="course.teacher">{{ course.teacher }}</span>
-                <span v-if="course.teacher && course.location"> · </span>
-                <span v-if="course.location">{{ course.location }}</span>
-              </div>
+          <div v-for="c in todayCourses" :key="c.id" class="course-row" :style="{ '--c': c.color || '#5B9C98' }">
+            <span class="course-period" :style="{ background: c.color || '#5B9C98' }">{{ fmtPeriod(c.periodStart, c.periodEnd) }}</span>
+            <div class="course-body">
+              <span class="course-name">{{ c.name }}</span>
+              <span class="course-detail" v-if="c.teacher || c.location">{{ [c.teacher, c.location].filter(Boolean).join(' · ') }}</span>
             </div>
           </div>
         </div>
-      </el-card>
+      </div>
 
-      <!-- ====== 紧急计划卡片 ====== -->
-      <el-card shadow="hover" class="dash-card" v-loading="loading">
-        <template #header>
-          <div class="card-header">
-            <span class="card-title">📋 紧急计划</span>
-            <el-button text type="primary" size="small" @click="navigateTo('/plan')">
-              看板 →
-            </el-button>
+      <!-- ====== 紧急计划 — Copper Amber ====== -->
+      <div class="dash-card card-plan card-enter-2" v-loading="loading">
+        <div class="card-accent-strip strip-plan" />
+        <div class="card-head">
+          <div class="card-head-left">
+            <span class="card-dot dot-plan" />
+            <span class="card-title">紧急计划</span>
           </div>
-        </template>
-
-        <!-- empty -->
-        <div v-if="!loading && urgentPlans.length === 0" class="empty-state">
-          <div class="empty-icon">📝</div>
-          <p class="empty-text">暂无待办计划</p>
-          <el-button type="primary" size="small" @click="navigateTo('/plan')">
-            创建新计划
-          </el-button>
+          <button class="card-link link-plan" @click="go('/plan')">看板 →</button>
         </div>
 
-        <!-- plan list -->
+        <div v-if="!loading && urgentPlans.length === 0" class="card-empty">
+          <span class="empty-icon">📝</span>
+          <p>暂无待办计划</p>
+          <button class="empty-btn btn-plan" @click="go('/plan')">创建新计划</button>
+        </div>
+
         <div v-else-if="!loading" class="plan-list">
-          <div
-            v-for="plan in urgentPlans"
-            :key="plan.id"
-            class="plan-item"
-            :class="{ 'is-overdue': isOverdue(plan.deadline, plan.status) }"
-          >
-            <div class="plan-left">
-              <span
-                class="importance-dot"
-                :style="{ background: importanceConfig[plan.importance]?.color || '#909399' }"
-              ></span>
-            </div>
+          <div v-for="p in urgentPlans" :key="p.id" class="plan-row" :class="{ overdue: isOverdue(p.deadline, p.status) }">
+            <span class="plan-dot" :style="{ background: impMap[p.importance]?.color }" />
             <div class="plan-body">
-              <div class="plan-title">{{ plan.title }}</div>
-              <div class="plan-meta">
-                <el-tag
-                  :type="statusTagType(plan.status)"
-                  size="small"
-                  effect="plain"
-                >
-                  {{ statusLabel(plan.status) }}
-                </el-tag>
-                <span
-                  class="plan-countdown"
-                  :class="{ 'text-danger': isOverdue(plan.deadline, plan.status) }"
-                >
-                  {{ formatCountdown(plan.deadline, plan.status) }}
-                </span>
-              </div>
+              <span class="plan-title">{{ p.title }}</span>
+              <span class="plan-deadline" :class="{ red: isOverdue(p.deadline, p.status) }">{{ fmtDeadline(p.deadline, p.status) }}</span>
             </div>
-            <!-- subtask progress -->
-            <div
-              v-if="plan.subtasks && plan.subtasks.length > 0"
-              class="plan-progress"
-            >
-              {{ plan.subtasks.filter(s => s.isCompleted).length }}/{{ plan.subtasks.length }}
-            </div>
+            <span v-if="p.subtasks?.length" class="plan-prog">{{ p.subtasks.filter(s => s.isCompleted).length }}/{{ p.subtasks.length }}</span>
           </div>
         </div>
-      </el-card>
+      </div>
 
-      <!-- ====== 今日消费卡片 ====== -->
-      <el-card shadow="hover" class="dash-card" v-loading="loading">
-        <template #header>
-          <div class="card-header">
-            <span class="card-title">💰 今日消费</span>
-            <el-button text type="primary" size="small" @click="navigateTo('/bill')">
-              记账 →
-            </el-button>
+      <!-- ====== 今日消费 — Sapphire Blue ====== -->
+      <div class="dash-card card-bill card-enter-3" v-loading="loading">
+        <div class="card-accent-strip strip-bill" />
+        <div class="card-head">
+          <div class="card-head-left">
+            <span class="card-dot dot-bill" />
+            <span class="card-title">今日消费</span>
           </div>
-        </template>
-
-        <!-- data -->
-        <div v-if="!loading" class="spend-display">
-          <div class="spend-today">
-            <span class="spend-currency">¥</span>
-            <span class="spend-amount">{{ todayExpense.toFixed(2) }}</span>
-          </div>
-          <div class="spend-meta">
-            <span v-if="todayExpense === 0" class="text-gray-400">今天还没有消费记录</span>
-            <span v-else>
-              本月累计 <strong>¥{{ monthExpense.toFixed(2) }}</strong>
-              <template v-if="monthBillCount > 0">，共 {{ monthBillCount }} 笔</template>
-            </span>
-          </div>
-          <el-button
-            v-if="todayExpense === 0"
-            type="primary"
-            size="small"
-            style="margin-top: 12px"
-            @click="navigateTo('/bill')"
-          >
-            去记一笔
-          </el-button>
+          <button class="card-link link-bill" @click="go('/bill')">记账 →</button>
         </div>
-      </el-card>
+
+        <div v-if="!loading" class="spend-block">
+          <div class="spend-amount-row">
+            <span class="spend-symbol">¥</span>
+            <span class="spend-num" :class="{ zero: todayExpense === 0 }">{{ todayExpense.toFixed(2) }}</span>
+          </div>
+          <p class="spend-sub" v-if="todayExpense === 0">今天还没有消费记录</p>
+          <p class="spend-sub" v-else>
+            本月累计 <b>¥{{ monthExpense.toFixed(2) }}</b
+            ><template v-if="monthBillCount"> · {{ monthBillCount }} 笔</template>
+          </p>
+          <button v-if="todayExpense === 0" class="empty-btn btn-bill" @click="go('/bill')">去记一笔</button>
+        </div>
+      </div>
+
     </div>
   </div>
 </template>
 
 <style scoped>
-.dashboard-page {
-  max-width: 1200px;
-}
+.dash { max-width: 1160px; }
 
-.page-title {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: var(--text-primary, #303133);
-  margin: 0 0 4px;
+/* ---- greeting ---- */
+.greeting { margin-bottom: 26px; }
+.greeting-title { font-size: 1.5rem; font-weight: 700; color: var(--text-primary); margin: 0; }
+.greeting-wave { display: inline-block; animation: wave 1.5s ease-in-out infinite; }
+@keyframes wave {
+  0%,100% { transform: rotate(0deg); }
+  25% { transform: rotate(12deg); }
+  75% { transform: rotate(-6deg); }
 }
+.greeting-date { margin: 4px 0 0; font-size: 0.9rem; color: var(--text-secondary); }
 
-.page-subtitle {
-  font-size: 0.9rem;
-  color: var(--text-secondary, #909399);
-  margin: 0 0 24px;
-}
-
-/* ---- 3-column grid ---- */
+/* ---- grid ---- */
 .card-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  gap: 22px;
 }
+@media (max-width: 1100px) { .card-grid { grid-template-columns: 1fr; } }
 
-@media (max-width: 1024px) {
-  .card-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ---- shared card styles ---- */
+/* ============================================
+   shared card — tinted glass per module
+   ============================================ */
 .dash-card {
-  min-height: 260px;
-  border-radius: 12px;
-  transition: box-shadow 0.2s;
+  position: relative;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
+  padding: 0;
+  min-height: 270px;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
-.dash-card :deep(.el-card__header) {
-  padding: 16px 20px 12px;
-  border-bottom: 1px solid #f0f0f0;
+/* card accent strip (top gradient bar) */
+.card-accent-strip {
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3px; border-radius: var(--radius-md) var(--radius-md) 0 0;
+  opacity: 0; transition: opacity 0.4s;
+}
+.dash-card:hover .card-accent-strip { opacity: 1; }
+
+/* ---- per-module card backgrounds ---- */
+.card-course {
+  background: linear-gradient(170deg, rgba(240,249,247,0.88) 0%, rgba(255,255,255,0.72) 100%);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.card-plan {
+  background: linear-gradient(170deg, rgba(252,247,241,0.88) 0%, rgba(255,255,255,0.72) 100%);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.card-bill {
+  background: linear-gradient(170deg, rgba(241,246,252,0.88) 0%, rgba(255,255,255,0.72) 100%);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
 }
 
-.dash-card :deep(.el-card__body) {
-  padding: 12px 20px 20px;
-}
+/* per-module accent strips */
+.strip-course { background: linear-gradient(90deg, var(--jade-deep), var(--jade-light)); }
+.strip-plan   { background: linear-gradient(90deg, var(--copper), var(--copper-light)); }
+.strip-bill   { background: linear-gradient(90deg, var(--sapphire), var(--sapphire-light)); }
 
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
+/* per-module hover glows */
+.dash-card:hover { transform: translateY(-3px); }
+.card-course:hover { box-shadow: var(--shadow-glow-course); }
+.card-plan:hover   { box-shadow: var(--shadow-glow-plan); }
+.card-bill:hover   { box-shadow: var(--shadow-glow-bill); }
 
-.card-title {
-  font-size: 1rem;
-  font-weight: 600;
+/* ---- card inner padding ---- */
+.card-head, .card-empty, .course-list, .plan-list, .spend-block {
+  padding: 22px 24px 20px;
 }
+.course-list, .plan-list { padding-top: 0; }
 
-/* ---- empty state ---- */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 28px 0 16px;
-  text-align: center;
+/* ---- card head ---- */
+.card-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 14px; margin-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
 }
+.card-head-left { display: flex; align-items: center; gap: 10px; }
+.card-dot { width: 9px; height: 9px; border-radius: 50%; }
+.dot-course { background: var(--jade-mid); box-shadow: 0 0 8px rgba(61,122,124,0.3); }
+.dot-plan   { background: var(--copper); box-shadow: 0 0 8px rgba(200,155,110,0.3); }
+.dot-bill   { background: var(--sapphire); box-shadow: 0 0 8px rgba(91,130,175,0.3); }
 
-.empty-icon {
-  font-size: 2.5rem;
-  margin-bottom: 12px;
-}
+.card-title { font-size: 0.98rem; font-weight: 650; color: var(--text-primary); }
 
-.empty-text {
-  color: #909399;
-  font-size: 0.9rem;
-  margin: 0 0 14px;
+.card-link {
+  background: none; border: none; font-size: 0.8rem; cursor: pointer;
+  padding: 3px 10px; border-radius: 6px; transition: all 0.2s;
 }
+.link-course { color: var(--jade-deep); }
+.link-plan   { color: var(--copper); }
+.link-bill   { color: var(--sapphire); }
+.link-course:hover { background: rgba(61,122,124,0.07); }
+.link-plan:hover   { background: rgba(200,155,110,0.07); }
+.link-bill:hover   { background: rgba(91,130,175,0.07); }
+
+/* ---- empty ---- */
+.card-empty {
+  display: flex; flex-direction: column; align-items: center;
+  padding-top: 28px; text-align: center; color: var(--text-secondary); font-size: 0.9rem;
+}
+.empty-icon { font-size: 2.2rem; margin-bottom: 10px; }
+.empty-btn {
+  margin-top: 14px; color: #fff; border: none; padding: 8px 22px;
+  border-radius: 20px; font-size: 0.85rem; cursor: pointer; transition: all 0.25s;
+}
+.btn-course { background: linear-gradient(135deg, var(--jade-deep), var(--jade-mid)); }
+.btn-plan   { background: linear-gradient(135deg, var(--copper), #D4A87A); }
+.btn-bill   { background: linear-gradient(135deg, var(--sapphire), var(--sapphire-light)); }
+.empty-btn:hover { opacity: 0.88; transform: scale(1.04); }
 
 /* ---- course list ---- */
-.course-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.course-list { display: flex; flex-direction: column; gap: 8px; }
+.course-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; border-radius: 10px;
+  background: rgba(61,122,124,0.04); border-left: 3px solid var(--c);
+  transition: all 0.2s;
 }
-
-.course-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 10px 12px;
-  border-left: 3px solid #4A90D9;
-  border-radius: 0 6px 6px 0;
-  background: #fafbfc;
-  transition: background 0.15s;
+.course-row:hover { background: rgba(61,122,124,0.1); }
+.course-period {
+  font-size: 0.74rem; font-weight: 550; color: #fff;
+  padding: 3px 10px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
 }
-
-.course-item:hover {
-  background: #f0f5ff;
-}
-
-.period-badge {
-  display: inline-block;
-  font-size: 0.75rem;
-  color: #fff;
-  background: #4A90D9;
-  padding: 2px 8px;
-  border-radius: 4px;
-  white-space: nowrap;
-  min-width: 56px;
-  text-align: center;
-}
-
-.course-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.course-name {
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: #303133;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.course-meta {
-  font-size: 0.78rem;
-  color: #909399;
-  margin-top: 2px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+.course-body { min-width: 0; }
+.course-name { font-size: 0.9rem; font-weight: 550; color: var(--text-primary); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.course-detail { font-size: 0.76rem; color: var(--text-secondary); display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---- plan list ---- */
-.plan-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.plan-list { display: flex; flex-direction: column; gap: 6px; }
+.plan-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  background: rgba(200,155,110,0.04); transition: all 0.2s;
 }
+.plan-row:hover { background: rgba(200,155,110,0.1); }
+.plan-row.overdue { background: rgba(192,57,43,0.05); }
+.plan-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.plan-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.plan-title { font-size: 0.88rem; font-weight: 520; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-deadline { font-size: 0.74rem; color: var(--text-muted); }
+.plan-deadline.red { color: var(--sakura); font-weight: 520; }
+.plan-prog { font-size: 0.74rem; font-weight: 550; color: #6DAE6D; background: rgba(109,174,109,0.1); padding: 2px 9px; border-radius: 10px; flex-shrink: 0; }
 
-.plan-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: #fafbfc;
-  transition: background 0.15s;
+/* ---- spend ---- */
+.spend-block { display: flex; flex-direction: column; align-items: center; padding-top: 28px; }
+.spend-amount-row { display: flex; align-items: baseline; margin-bottom: 8px; }
+.spend-symbol { font-size: 1.15rem; color: var(--text-secondary); margin-right: 3px; }
+.spend-num {
+  font-size: 2.8rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--sapphire), var(--jade-mid));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; line-height: 1;
 }
-
-.plan-item:hover {
-  background: #f0f5ff;
-}
-
-.plan-item.is-overdue {
-  background: #fef2f2;
-}
-
-.plan-left {
-  flex-shrink: 0;
-}
-
-.importance-dot {
-  display: block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-.plan-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.plan-title {
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: #303133;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.plan-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.plan-countdown {
-  font-size: 0.75rem;
-  color: #909399;
-}
-
-.plan-countdown.text-danger {
-  color: #D9534F;
-  font-weight: 500;
-}
-
-.plan-progress {
-  flex-shrink: 0;
-  font-size: 0.75rem;
-  color: #67C23A;
-  font-weight: 500;
-  background: #f0f9eb;
-  padding: 2px 8px;
-  border-radius: 10px;
-}
-
-/* ---- spend display ---- */
-.spend-display {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 16px 0 8px;
-}
-
-.spend-today {
-  display: flex;
-  align-items: baseline;
-  margin-bottom: 8px;
-}
-
-.spend-currency {
-  font-size: 1.2rem;
-  font-weight: 500;
-  color: #303133;
-  margin-right: 2px;
-}
-
-.spend-amount {
-  font-size: 2.4rem;
-  font-weight: 700;
-  color: #4A90D9;
-  line-height: 1;
-}
-
-.spend-meta {
-  font-size: 0.82rem;
-  color: #909399;
-}
-
-.spend-meta strong {
-  color: #303133;
-}
+.spend-num.zero { background: none; -webkit-text-fill-color: var(--text-muted); }
+.spend-sub { font-size: 0.83rem; color: var(--text-secondary); margin: 0; }
+.spend-sub b { color: var(--text-primary); }
 </style>

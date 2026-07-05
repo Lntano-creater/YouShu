@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
+import SakuraBg from '@/components/common/SakuraBg.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -43,7 +44,6 @@ const rules = {
 async function handleRegister() {
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
-
   loading.value = true
   try {
     await userStore.register({
@@ -53,20 +53,20 @@ async function handleRegister() {
     })
     ElMessage.success('注册成功，即将跳转登录')
     setTimeout(() => router.push('/login'), 1500)
-  } catch {
-    // 错误已在拦截器处理
-  } finally {
-    loading.value = false
-  }
+  } catch { /* handled by interceptor */ }
+  finally { loading.value = false }
 }
 </script>
 
 <template>
-  <div class="register-page">
-    <div class="register-card">
-      <div class="text-center mb-8">
-        <h1 class="text-3xl font-bold text-primary-500 mb-2">加入有数</h1>
-        <p class="text-gray-400">通过邀请码创建你的账号</p>
+  <div class="auth-page">
+    <SakuraBg />
+
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="auth-icon">🌸</span>
+        <h1 class="auth-title">加入有数</h1>
+        <p class="auth-sub">通过邀请码创建你的账号</p>
       </div>
 
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top" size="large">
@@ -80,8 +80,13 @@ async function handleRegister() {
           <el-input v-model="form.password" type="password" placeholder="设置密码（6-32字符）" show-password />
         </el-form-item>
         <el-form-item label="确认密码" prop="confirmPassword">
-          <el-input v-model="form.confirmPassword" type="password" placeholder="再次输入密码" show-password
-            @keyup.enter="handleRegister" />
+          <el-input
+            v-model="form.confirmPassword"
+            type="password"
+            placeholder="再次输入密码"
+            show-password
+            @keyup.enter="handleRegister"
+          />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" class="w-full" :loading="loading" @click="handleRegister">
@@ -90,32 +95,57 @@ async function handleRegister() {
         </el-form-item>
       </el-form>
 
-      <div class="text-center mt-4">
-        <span class="text-gray-400 text-sm">已有账号？</span>
-        <el-link type="primary" @click="router.push('/login')">去登录</el-link>
-      </div>
+      <p class="auth-footer">
+        已有账号？<el-link type="primary" @click="router.push('/login')">去登录</el-link>
+      </p>
     </div>
   </div>
 </template>
 
 <style scoped>
-.register-page {
+.auth-page {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #f5f7fa 0%, #e8f0fe 100%);
+  background: linear-gradient(160deg, #ECF3F1 0%, #E2EDEA 40%, #DCE8E5 100%);
+  position: relative;
 }
 
-.register-card {
+.auth-card {
   width: 420px;
-  padding: 40px;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  padding: 44px 40px;
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  z-index: 1;
 }
 
-.w-full {
-  width: 100%;
+.auth-brand { text-align: center; margin-bottom: 32px; }
+.auth-icon { font-size: 2.4rem; display: block; margin-bottom: 8px; }
+.auth-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 4px;
+  letter-spacing: 0.08em;
 }
+.auth-sub {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.auth-footer {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.w-full { width: 100%; }
 </style>
