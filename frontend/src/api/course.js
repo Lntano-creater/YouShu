@@ -1,10 +1,14 @@
 import http from './index'
 
 /**
- * 课程 API（Phase 1.3 实现）
+ * 课程 API
  */
 export function getCourses(params) {
   return http.get('/courses', { params })
+}
+
+export function getCourse(id) {
+  return http.get(`/courses/${id}`)
 }
 
 export function createCourse(data) {
@@ -17,4 +21,12 @@ export function updateCourse(id, data) {
 
 export function deleteCourse(id) {
   return http.delete(`/courses/${id}`)
+}
+
+export function batchDeleteCourses(ids) {
+  return http.delete('/courses/batch', { data: { ids } })
+}
+
+export function getTodayCourses() {
+  return http.get('/courses/today')
 }
