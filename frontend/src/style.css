@@ -41,6 +41,31 @@
   --shadow-glow-plan:   0 0 0 1px rgba(200, 155, 110, 0.08), 0 4px 20px rgba(200, 155, 110, 0.08);
   --shadow-glow-bill:   0 0 0 1px rgba(91, 130, 175, 0.08), 0 4px 20px rgba(91, 130, 175, 0.08);
 
+  /* ---- module divider colors ---- */
+  --divider-course: rgba(61, 122, 124, 0.06);
+  --divider-plan:   rgba(200, 155, 110, 0.06);
+  --divider-bill:   rgba(91, 130, 175, 0.06);
+
+  /* ---- module hover backgrounds ---- */
+  --hover-course: rgba(61, 122, 124, 0.04);
+  --hover-plan:   rgba(200, 155, 110, 0.04);
+  --hover-bill:   rgba(91, 130, 175, 0.04);
+
+  /* ---- module stripe backgrounds ---- */
+  --stripe-course: rgba(61, 122, 124, 0.02);
+  --stripe-plan:   rgba(200, 155, 110, 0.02);
+  --stripe-bill:   rgba(91, 130, 175, 0.02);
+
+  /* ---- module header backgrounds ---- */
+  --header-course: rgba(61, 122, 124, 0.05);
+  --header-plan:   rgba(200, 155, 110, 0.05);
+  --header-bill:   rgba(91, 130, 175, 0.05);
+
+  /* ---- module card glass backgrounds ---- */
+  --glass-course: linear-gradient(170deg, rgba(240,249,247,0.88) 0%, rgba(255,255,255,0.72) 100%);
+  --glass-plan:   linear-gradient(170deg, rgba(252,247,241,0.88) 0%, rgba(255,255,255,0.72) 100%);
+  --glass-bill:   linear-gradient(170deg, rgba(241,246,252,0.88) 0%, rgba(255,255,255,0.72) 100%);
+
   /* ---- radii ---- */
   --radius-sm: 8px;
   --radius-md: 14px;
@@ -116,6 +141,96 @@ body {
 .el-select__wrapper,
 .el-date-editor {
   border-radius: var(--radius-sm) !important;
+}
+
+/* ---- el-table module overrides ---- */
+.el-table {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: transparent;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.el-table th.el-table__cell {
+  background: var(--header-course) !important;
+  border-bottom: 2px solid var(--divider-course) !important;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
+  background: var(--stripe-course) !important;
+}
+.el-table__body tr:hover > td.el-table__cell {
+  background: var(--hover-course) !important;
+}
+.el-table__body tr.el-table__row {
+  transition: background 0.25s ease;
+}
+.el-table td.el-table__cell {
+  border-bottom: 1px solid var(--divider-course);
+}
+
+/* ---- el-drawer / el-dialog glass body ---- */
+.el-drawer__body {
+  background: linear-gradient(180deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.5) 100%);
+}
+.el-dialog__body {
+  background: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.55) 100%);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+/* ---- el-input / el-textarea focus glow ---- */
+.el-input.is-focus .el-input__wrapper {
+  box-shadow: 0 0 0 1px var(--jade-mid) inset !important;
+}
+.el-textarea.is-focus .el-textarea__inner {
+  box-shadow: 0 0 0 1px var(--jade-mid) inset !important;
+}
+
+/* ---- module glass utility classes ---- */
+.glass-card-course {
+  background: var(--glass-course);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--divider-course);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  transition: all 0.35s ease;
+}
+.glass-card-course:hover {
+  box-shadow: var(--shadow-glow-course);
+  transform: translateY(-2px);
+}
+
+.glass-card-plan {
+  background: var(--glass-plan);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--divider-plan);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  transition: all 0.35s ease;
+}
+.glass-card-plan:hover {
+  box-shadow: var(--shadow-glow-plan);
+  transform: translateY(-2px);
+}
+
+.glass-card-bill {
+  background: var(--glass-bill);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--divider-bill);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  transition: all 0.35s ease;
+}
+.glass-card-bill:hover {
+  box-shadow: var(--shadow-glow-bill);
+  transform: translateY(-2px);
+}
+
+/* ---- dot pattern texture overlay ---- */
+.bg-dot-texture {
+  background-image: radial-gradient(circle, rgba(0,0,0,0.03) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
 /* ---- reduced motion ---- */
