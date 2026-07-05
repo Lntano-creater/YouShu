@@ -42,7 +42,7 @@ async function handleUnarchive(id) {
       <p class="text-gray-400">暂无归档任务</p>
     </div>
 
-    <div v-for="plan in planStore.archivedPlans" :key="plan.id" class="bg-gray-50 rounded-lg p-3 mb-3">
+    <div v-for="plan in planStore.archivedPlans" :key="plan.id" class="archive-card">
       <div class="flex items-center justify-between">
         <div class="flex-1 min-w-0">
           <p class="text-sm font-medium truncate">{{ plan.title }}</p>
@@ -61,3 +61,20 @@ async function handleUnarchive(id) {
     </div>
   </el-drawer>
 </template>
+
+<style scoped>
+.archive-card {
+  background: var(--glass-plan);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--divider-plan);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  margin-bottom: 10px;
+  transition: all 0.3s ease;
+}
+.archive-card:hover {
+  box-shadow: var(--shadow-glow-plan);
+  transform: translateY(-1px);
+}
+</style>
