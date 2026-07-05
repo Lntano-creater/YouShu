@@ -20,7 +20,7 @@ const { pieOption, trendOption } = useBillStats()
         <p class="text-sm text-gray-500 mb-1">
           {{ store.currentView === 'month' ? '本月总支出' : '本周总支出' }}
         </p>
-        <p class="text-3xl font-bold text-red-500">
+        <p class="expense-amount">
           ¥{{ store.stats?.totalExpense?.toFixed(2) || '0.00' }}
         </p>
         <p class="text-xs text-gray-400 mt-1">
@@ -54,5 +54,15 @@ const { pieOption, trendOption } = useBillStats()
 <style scoped>
 .stat-card {
   min-height: 240px;
+}
+.expense-amount {
+  font-size: 1.875rem; line-height: 2.25rem; font-weight: 800;
+  background: linear-gradient(135deg, #E74C3C, #C0392B);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-variant-numeric: tabular-nums;
+}
+:deep(.el-card__header) {
+  border-bottom: 1px solid var(--divider-bill) !important;
 }
 </style>

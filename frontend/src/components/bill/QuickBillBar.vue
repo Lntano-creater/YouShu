@@ -47,4 +47,12 @@ async function handleQuickClick(template) {
   white-space: nowrap;
   scrollbar-width: thin;
 }
+:deep(.el-button--primary.is-plain) {
+  border-color: var(--sapphire-light);
+  color: var(--sapphire);
+}
+:deep(.el-button--primary.is-plain:hover) {
+  box-shadow: var(--shadow-glow-bill);
+  border-color: var(--sapphire);
+}
 </style>
