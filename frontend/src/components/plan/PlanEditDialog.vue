@@ -1,5 +1,6 @@
 <script setup>
 import { ref, watch, computed } from 'vue'
+import { getCourses } from '@/api/course'
 
 const props = defineProps({
   visible: { type: Boolean, default: false },
@@ -22,6 +23,15 @@ const form = ref({
 
 const subtasks = ref([])
 const newStTitle = ref('')
+const courseList = ref([])
+const courseLoading = ref(false)
+
+const relationTypes = [
+  { value: 'HOMEWORK', label: '作业' },
+  { value: 'EXAM', label: '考试' },
+  { value: 'PROJECT', label: '项目' },
+  { value: 'OTHER', label: '其他' },
+]
 
 function resetForm() {
   form.value = {
@@ -30,6 +40,31 @@ function resetForm() {
   }
   subtasks.value = []
   newStTitle.value = ''
+}
+
+// 计算当前学期
+function computeSemester() {
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = now.getMonth() + 1
+  if (month >= 8) {
+    return `${year}-${year + 1}-1`
+  }
+  return `${year - 1}-${year}-2`
+}
+
+// 加载课程列表
+async function loadCourses() {
+  courseLoading.value = true
+  try {
+    const semester = computeSemester()
+    const res = await getCourses({ semester, pageSize: 100 })
+    courseList.value = res.data?.records || []
+  } catch {
+    courseList.value = []
+  } finally {
+    courseLoading.value = false
+  }
 }
 
 watch(() => props.visible, (val) => {
@@ -48,6 +83,7 @@ watch(() => props.visible, (val) => {
     } else {
       resetForm()
     }
+    loadCourses()
   }
 })
 
@@ -108,6 +144,41 @@ function handleSubmit() {
             {{ opt.l }}
           </el-button>
         </div>
+      </el-form-item>
+
+      <!-- 关联课程 -->
+      <el-form-item label="关联课程">
+        <el-select
+          v-model="form.courseId"
+          placeholder="选择关联课程（选填）"
+          clearable
+          :loading="courseLoading"
+          style="width: 100%"
+        >
+          <el-option
+            v-for="c in courseList"
+            :key="c.id"
+            :label="c.name"
+            :value="c.id"
+          />
+        </el-select>
+      </el-form-item>
+
+      <!-- 关联类型（仅选择课程后显示） -->
+      <el-form-item v-if="form.courseId" label="关联类型">
+        <el-select
+          v-model="form.relationType"
+          placeholder="选择类型"
+          clearable
+          style="width: 100%"
+        >
+          <el-option
+            v-for="rt in relationTypes"
+            :key="rt.value"
+            :label="rt.label"
+            :value="rt.value"
+          />
+        </el-select>
       </el-form-item>
 
       <el-form-item label="预计耗时">
