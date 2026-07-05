@@ -4,16 +4,18 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * 应用启动时初始化默认数据
+ * 应用启动时初始化默认数据（仅非 test 环境执行）
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
+@Profile("!test")
 public class DataInitializer implements ApplicationRunner {
 
     private final JdbcTemplate jdbcTemplate;

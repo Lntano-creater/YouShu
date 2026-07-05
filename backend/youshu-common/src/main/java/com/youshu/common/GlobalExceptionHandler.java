@@ -18,13 +18,12 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
     /**
-     * 业务异常
+     * 业务异常 — 返回 HTTP 200，业务错误码在 body 中
      */
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<Result<Void>> handleBusinessException(BusinessException e) {
         log.warn("业务异常: code={}, message={}", e.getCode(), e.getMessage());
-        return ResponseEntity.status(e.getCode())
-                .body(Result.fail(e.getCode(), e.getMessage()));
+        return ResponseEntity.ok(Result.fail(e.getCode(), e.getMessage()));
     }
 
     /**
