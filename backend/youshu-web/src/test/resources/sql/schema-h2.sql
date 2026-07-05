@@ -126,3 +126,14 @@ CREATE TABLE IF NOT EXISTS `fixed_expense` (
     `remark`        VARCHAR(200)    DEFAULT NULL,
     `created_at`    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- 10. 快速记账模板表
+CREATE TABLE IF NOT EXISTS `bill_template` (
+    `id`            BIGINT          AUTO_INCREMENT PRIMARY KEY,
+    `user_id`       BIGINT          NOT NULL,
+    `name`          VARCHAR(50)     NOT NULL,
+    `amount`        DECIMAL(10,2)   NOT NULL,
+    `category_id`   BIGINT          NOT NULL,
+    `sort_order`    INT             NOT NULL DEFAULT 0,
+    `created_at`    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
