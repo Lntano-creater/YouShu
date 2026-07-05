@@ -1,6 +1,7 @@
 <script setup>
 import { useRouter, useRoute } from 'vue-router'
 import { computed } from 'vue'
+import StarryBg from '@/components/common/StarryBg.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -19,6 +20,7 @@ function navigate(p) { router.push(p) }
 
 <template>
   <aside class="sidebar">
+    <StarryBg />
     <div class="sidebar-glow" />
 
     <!-- brand -->

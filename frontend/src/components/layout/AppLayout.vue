@@ -38,10 +38,10 @@ function handleLogout() { userStore.logout(); router.push('/login') }
 <template>
   <div class="app-layout">
     <SakuraBg />
-    <StarryBg />
     <Sidebar />
     <div class="main-area">
       <header class="top-bar">
+        <StarryBg />
         <div class="flex-1" />
         <div class="avatar-wrap" @click="triggerUpload" title="点击更换头像">
           <div class="avatar-ring" :class="{ spin: uploading }">
@@ -77,6 +77,7 @@ function handleLogout() { userStore.logout(); router.push('/login') }
   border-bottom: 1px solid rgba(255,255,255,0.05);
   display: flex; align-items: center; padding: 0 28px;
   position: sticky; top: 0; z-index: 50;
+  overflow: hidden;
 }
 .user-name { font-size: 0.84rem; color: rgba(210,220,217,0.82); font-weight: 500; margin-left: 10px; }
 .sep { color: rgba(170,185,182,0.28); margin: 0 14px; }
