@@ -51,7 +51,7 @@ public abstract class BaseIntegrationTest {
         jdbcTemplate.execute("DELETE FROM `bill_template`");
         jdbcTemplate.execute("DELETE FROM `bill`");
         jdbcTemplate.execute("DELETE FROM `fixed_expense`");
-        jdbcTemplate.execute("DELETE FROM `category` WHERE user_id IS NOT NULL");
+        jdbcTemplate.execute("DELETE FROM `category`");
         jdbcTemplate.execute("DELETE FROM `user`");
 
         // 重置自增 ID（H2）
@@ -63,7 +63,7 @@ public abstract class BaseIntegrationTest {
         jdbcTemplate.execute("ALTER TABLE sub_task ALTER COLUMN id RESTART WITH 1");
         jdbcTemplate.execute("ALTER TABLE `bill` ALTER COLUMN id RESTART WITH 1");
         jdbcTemplate.execute("ALTER TABLE `fixed_expense` ALTER COLUMN id RESTART WITH 1");
-        jdbcTemplate.execute("ALTER TABLE `category` ALTER COLUMN id RESTART WITH 7");
+        jdbcTemplate.execute("ALTER TABLE `category` ALTER COLUMN id RESTART WITH 1");
         jdbcTemplate.execute("ALTER TABLE `bill_template` ALTER COLUMN id RESTART WITH 1");
 
         // 插入系统预设分类（H2 不走 Flyway INSERT）
