@@ -232,9 +232,12 @@ async function handleDelete() {
   width: 28px; height: 28px; border-radius: 50%;
   cursor: pointer; border: 2px solid transparent; transition: all 0.2s;
 }
-.color-dot:hover { transform: scale(1.15); }
+.color-dot:hover {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 2px var(--jade-light), 0 2px 8px rgba(61,122,124,0.15);
+}
 .color-dot.active {
   border-color: #fff;
-  box-shadow: 0 0 0 2px var(--el-color-primary), 0 2px 8px rgba(0,0,0,0.15);
+  box-shadow: 0 0 0 3px var(--jade-mid), 0 0 12px rgba(61,122,124,0.25), 0 2px 8px rgba(0,0,0,0.12);
 }
 </style>

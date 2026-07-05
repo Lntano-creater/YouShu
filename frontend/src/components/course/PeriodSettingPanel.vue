@@ -80,7 +80,19 @@ async function handleReset() {
 
 <style scoped>
 .period-list { display: flex; flex-direction: column; gap: 8px; }
-.period-row { display: flex; align-items: center; gap: 6px; }
+.period-row {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 10px;
+  background: var(--glass-course);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--divider-course);
+  border-radius: var(--radius-sm);
+  transition: all 0.2s ease;
+}
+.period-row:hover {
+  box-shadow: var(--shadow-glow-course);
+}
 .period-num { width: 28px; text-align: center; font-weight: 600; font-size: 14px; }
-.dash { color: var(--el-text-color-secondary); }
+.dash { color: var(--text-secondary); }
 </style>

@@ -82,7 +82,26 @@ async function handleBatchDelete() {
 </template>
 
 <style scoped>
-.list-toolbar { display: flex; gap: 12px; margin-bottom: 16px; }
+.list-toolbar {
+  display: flex; gap: 12px; margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--divider-course);
+}
 .course-link { color: var(--el-color-primary); cursor: pointer; font-weight: 500; }
 .course-link:hover { text-decoration: underline; }
+
+/* el-table 模块色覆盖 */
+:deep(.el-table th.el-table__cell) {
+  background: var(--header-course) !important;
+  border-bottom: 2px solid var(--divider-course) !important;
+}
+:deep(.el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell) {
+  background: var(--stripe-course) !important;
+}
+:deep(.el-table__body tr:hover > td.el-table__cell) {
+  background: var(--hover-course) !important;
+}
+:deep(.el-table td.el-table__cell) {
+  border-bottom: 1px solid var(--divider-course);
+}
 </style>
